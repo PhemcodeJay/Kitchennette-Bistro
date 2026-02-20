@@ -1,0 +1,913 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Kitchenette Bistro menu with Nigerian dishes, delivery details, and checkout options.">
+  <meta name="theme-color" content="#d62828">
+  <title>Kitchenette Bistro | Naija Pride | Nigerian Delights</title>
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Paystack inline, PayPal SDK -->
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script src="https://www.paypal.com/sdk/js?client-id=test&currency=KES&disable-funding=credit,card"></script>
+  <!-- FAVICON -->
+  <link rel="icon" type="image/svg+xml" href="./bistro-logo.svg">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #d62828;
+      --primary-dark: #b11f1f;
+      --secondary: #1f8a3c;
+      --accent-gold: #f4b942;
+      --bg-light: #fff9f5;
+      --bg-dark: #0c0f12;
+      --text-light: #1e1e1e;
+      --text-dark: #f1f1f1;
+      --card-bg: #ffffff;
+      --card-bg-dark: #1b1e24;
+      --shadow-sm: 0 10px 25px rgba(0,0,0,0.05);
+      --shadow-hover: 0 25px 40px rgba(0,0,0,0.18);
+      --transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1);
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-light);
+      color: var(--text-light);
+      line-height: 1.6;
+      transition: background 0.4s, color 0.3s;
+    }
+    body.dark {
+      --bg-light: var(--bg-dark);
+      --text-light: var(--text-dark);
+      --card-bg: var(--card-bg-dark);
+      --shadow-sm: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    /* HERO */
+    .hero-header {
+      position: relative;
+      height: 88vh;
+      min-height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+      overflow: hidden;
+      border-bottom-left-radius: 40px;
+      border-bottom-right-radius: 40px;
+      margin-bottom: 24px;
+      background: #000;
+    }
+    .bg-video {
+      position: absolute;
+      top: 50%; left: 50%;
+      min-width: 100%; min-height: 100%;
+      width: 100%; height: 100%;
+      transform: translate(-50%, -50%);
+      object-fit: cover;
+      z-index: 0;
+    }
+    .hero-header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.68), rgba(0,0,0,0.78));
+      z-index: 1;
+    }
+    .hero-content {
+      max-width: 92%;
+      padding: 20px;
+      position: relative;
+      z-index: 2;
+    }
+    .logo-naija {
+      width: 100px;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 8px 18px rgba(0,0,0,0.5));
+    }
+    .hero-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 9vw, 4.5rem);
+      font-weight: 900;
+      letter-spacing: -1.2px;
+      margin-bottom: 12px;
+      text-shadow: 0 5px 14px rgba(0,0,0,0.5);
+    }
+    .hero-tagline {
+      font-size: clamp(1.2rem, 4.5vw, 1.6rem);
+      font-weight: 400;
+      opacity: 0.95;
+      margin-bottom: 32px;
+      font-style: italic;
+    }
+    .hero-btn {
+      background: var(--accent-gold);
+      border: none;
+      padding: 16px 40px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: clamp(1.05rem, 3.5vw, 1.2rem);
+      color: #1e1e1e;
+      box-shadow: 0 12px 22px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .hero-btn:hover {
+      background: #ffb347;
+      transform: translateY(-6px);
+    }
+
+    /* TOP BAR */
+    .top-actions {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      gap: 14px;
+      z-index: 2;
+    }
+    .action-btn {
+      background: rgba(255,255,255,0.14);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+      box-shadow: 0 5px 12px rgba(0,0,0,0.25);
+    }
+    .action-btn:hover {
+      background: white;
+      color: #1e1e1e;
+      transform: scale(1.05);
+    }
+
+    .bistro-address {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(8px);
+      color: white;
+      padding: 9px 18px;
+      border-radius: 60px;
+      font-size: 0.92rem;
+      border: 1px solid rgba(255,255,255,0.22);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 22px;
+      z-index: 2;
+    }
+
+    /* TABS */
+    .tabs-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 40px 15px 30px;
+      gap: 14px;
+    }
+    .tab {
+      padding: 12px 30px;
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: blur(8px);
+      border-radius: 60px;
+      font-weight: 700;
+      color: #2d2d2d;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      border: 1px solid rgba(255,255,255,0.88);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    body.dark .tab {
+      background: #2d2f36;
+      color: #f0f0f0;
+      border-color: #4a4a4a;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 12px 18px rgba(214,40,40,0.38);
+    }
+    .tab:hover:not(.active) {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-4px);
+    }
+
+    /* MENU GRID */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 32px;
+      padding: 10px 30px 60px;
+    }
+    .menu-section { display: none; }
+    .menu-section.active-section { display: grid; }
+    .dish-card {
+      background: var(--card-bg);
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      border: 1px solid rgba(228,75,43,0.1);
+      position: relative;
+    }
+    .dish-card:hover {
+      transform: translateY(-12px) scale(1.015);
+      box-shadow: var(--shadow-hover);
+    }
+    .dish-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      transition: 0.35s;
+    }
+    .dish-card:hover img { transform: scale(1.08); }
+    .badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: var(--secondary);
+      color: white;
+      padding: 7px 18px;
+      border-radius: 60px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+      z-index: 5;
+    }
+    .dish-card h3 {
+      margin: 18px 0 8px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      padding: 0 14px;
+    }
+    .dish-card p {
+      font-size: 1.38rem;
+      color: var(--primary);
+      font-weight: 800;
+      margin: 8px 0 12px;
+      padding: 0 14px;
+    }
+    .add-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px 22px;
+      margin: 8px 20px 24px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.4px;
+      transition: var(--transition);
+      box-shadow: 0 6px 0 var(--primary-dark);
+      width: calc(100% - 40px);
+      cursor: pointer;
+    }
+    .add-btn i { margin-right: 8px; }
+    .add-btn.added {
+      background: #1f8a3c;
+      box-shadow: 0 6px 0 #0e5c27;
+    }
+
+    /* CART MODAL */
+    #cartModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+    }
+    #cartModal.show { display: flex; }
+    .cart-content {
+      background: var(--card-bg);
+      padding: 30px;
+      border-radius: 36px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 94vh;
+      overflow-y: auto;
+      box-shadow: 0 40px 70px rgba(0,0,0,0.55);
+      position: relative;
+      border: 1px solid rgba(255,120,100,0.3);
+    }
+    #closeCart {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-size: 2.2rem;
+      line-height: 0.9;
+      cursor: pointer;
+      color: #aaa;
+      transition: 0.2s;
+      background: transparent;
+      border: none;
+    }
+    #closeCart:hover { color: var(--primary); transform: rotate(90deg); }
+    #cartItems {
+      list-style: none;
+      padding: 0;
+      max-height: 280px;
+      overflow-y: auto;
+      margin: 20px 0 16px;
+    }
+    #cartItems li {
+      background: rgba(228,75,43,0.07);
+      margin: 10px 0;
+      padding: 12px 18px;
+      border-radius: 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.98rem;
+    }
+    #cartItems button {
+      background: #ddd;
+      border: none;
+      border-radius: 40px;
+      padding: 8px 18px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    #cartItems button:hover { background: var(--primary); color: white; }
+
+    #deliveryForm input,
+    #deliveryForm textarea {
+      width: 100%;
+      padding: 14px 20px;
+      margin-bottom: 16px;
+      border-radius: 60px;
+      border: 1.8px solid #eaeaea;
+      background: var(--bg-light);
+      color: var(--text-light);
+      font-size: 0.97rem;
+    }
+    body.dark #deliveryForm input,
+    body.dark #deliveryForm textarea {
+      background: #2a2a2a;
+      border-color: #444;
+      color: white;
+    }
+
+    .payment-gateways {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 24px 0 20px;
+      justify-content: space-between;
+    }
+    .pay-btn {
+      flex: 1 1 140px;
+      background: #1f2a44;
+      border: none;
+      padding: 14px 16px;
+      border-radius: 60px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: white;
+      transition: var(--transition);
+      font-size: 0.96rem;
+    }
+    .pay-btn i { font-size: 1.3rem; }
+    #paystackBtn { background: #0b5e8a; }
+    #paypalBtn { background: #003087; }
+    #cryptoBtn { background: linear-gradient(145deg, #f7931a, #b4631e); }
+    .pay-btn:hover { transform: translateY(-5px); filter: brightness(1.15); }
+
+    #checkout {
+      background: var(--secondary);
+      width: 100%;
+      color: white;
+      padding: 16px;
+      border: none;
+      border-radius: 60px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    /* WHATSAPP FAB */
+    #whatsappBtn {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: #25D366;
+      border: none;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      font-size: 38px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px rgba(37,211,102,0.5);
+      z-index: 999;
+      transition: 0.25s;
+      cursor: pointer;
+    }
+    #whatsappBtn:hover { transform: scale(1.14); background: #20b859; }
+
+    /* FOOTER */
+    footer {
+      background: #0f1215;
+      color: #ddd;
+      padding: 50px 25px;
+      text-align: center;
+      border-top-left-radius: 60px;
+      border-top-right-radius: 60px;
+      margin-top: 70px;
+    }
+    .social-icons a {
+      margin: 0 16px;
+      display: inline-block;
+      transition: 0.3s;
+    }
+    .social-icons img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.4);
+    }
+    .social-icons a:hover { transform: translateY(-10px); }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .hero-header { height: 80vh; min-height: 500px; }
+    }
+
+    @media (max-width: 768px) {
+      .hero-header {
+        height: 70vh;
+        min-height: 440px;
+        border-bottom-left-radius: 32px;
+        border-bottom-right-radius: 32px;
+      }
+      .hero-header h1 { font-size: clamp(2.5rem, 8vw, 3.6rem); }
+      .hero-tagline { font-size: clamp(1.1rem, 4vw, 1.4rem); }
+      .hero-btn { padding: 14px 34px; font-size: 1.05rem; }
+      .top-actions { top: 14px; right: 14px; gap: 10px; }
+      .action-btn { padding: 9px 16px; font-size: 0.92rem; }
+      .bistro-address { left: 14px; top: 14px; font-size: 0.88rem; padding: 8px 16px; gap: 12px; }
+      .tabs-container { margin: 30px 12px 25px; gap: 10px; }
+      .tab { padding: 10px 24px; font-size: 0.94rem; }
+      .menu-grid {
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 26px;
+        padding: 10px 20px 50px;
+      }
+      .dish-card img { height: 200px; }
+      .dish-card h3 { font-size: 1.3rem; }
+      .dish-card p { font-size: 1.3rem; }
+      .add-btn { padding: 13px 20px; font-size: 0.97rem; }
+      .cart-content { padding: 24px 18px; border-radius: 28px; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-header { height: 58vh; min-height: 380px; }
+      .logo-naija { width: 85px; }
+      .hero-header h1 { font-size: 2.3rem; }
+      .tabs-container { gap: 8px; }
+      .tab { padding: 9px 20px; font-size: 0.9rem; }
+      .menu-grid { gap: 22px; padding: 10px 15px 45px; }
+      .dish-card img { height: 190px; }
+      .add-btn { margin: 8px 16px 20px; width: calc(100% - 32px); }
+      #whatsappBtn { bottom: 20px; right: 20px; width: 64px; height: 64px; font-size: 34px; }
+      .payment-gateways { gap: 12px; }
+      .pay-btn { padding: 13px 14px; font-size: 0.93rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO HEADER -->
+  <header class="hero-header">
+    <video id="heroVideo" autoplay muted loop playsinline preload="metadata" class="bg-video" poster="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1400&q=80">
+      <source src="https://commons.wikimedia.org/wiki/Special:FilePath/Video%20of%20f%20food%20cooking%20on%20fire.webm" type="video/webm">
+      <source src="https://assets.mixkit.co/videos/preview/mixkit-cooking-jollof-rice-in-a-pot-221-small.mp4" type="video/mp4">
+      Your browser does not support video.
+    </video>
+
+    <div class="bistro-address">
+      <span>
+        <i class="fas fa-map-pin"></i> 
+        <a href="https://www.google.com/maps/search/?api=1&query=Kanjata+Rd,+Lavington+Nairobi" target="_blank" rel="noopener noreferrer">
+          Kanjata Rd, Lavington Nairobi
+        </a>
+      </span>
+
+      <span>
+        <i class="fas fa-phone-alt"></i> 
+        <a href="tel:+254738831495">
+          +254 738 831495
+        </a>
+      </span>
+
+      <span>
+        <i class="far fa-clock"></i> Open 24/7
+      </span>
+    </div>
+
+
+    <div class="top-actions">
+      <button id="themeToggle" type="button" class="action-btn" onclick="toggleTheme()">
+        <i class="fas fa-moon"></i> Dark
+      </button>
+      <button id="cartButton" type="button" class="action-btn" onclick="toggleCart()">
+        <i class="fas fa-shopping-bag"></i> Cart <span id="cartCount">0</span>
+      </button>
+    </div>
+
+    <div class="hero-content">
+      <img src="./bistro-logo.svg" alt="Kitchenette Bistro" class="logo-naija">
+      <h1>Kitchenette Bistro</h1>
+      <p class="hero-tagline">Taste of Lagos | Nairobi Delights</p>
+      <button type="button" class="hero-btn" onclick="document.querySelector('.tabs-container').scrollIntoView({behavior:'smooth'})">
+        <i class="fas fa-utensils"></i> Explore Naija Menu
+      </button>
+    </div>
+  </header>
+
+    <!-- TABS -->
+  <div class="tabs-container" role="tablist" aria-label="Menu categories">
+    <button type="button" class="tab active" role="tab" data-tab="mains" aria-selected="true" aria-controls="mains">Main Dishes</button>
+    <button type="button" class="tab" role="tab" data-tab="sides" aria-selected="false" aria-controls="sides">Sides and Small Chops</button>
+    <button type="button" class="tab" role="tab" data-tab="beverages" aria-selected="false" aria-controls="beverages">Beverages</button>
+    <button type="button" class="tab" role="tab" data-tab="desserts" aria-selected="false" aria-controls="desserts">Desserts</button>
+    <button type="button" class="tab" role="tab" data-tab="specials" aria-selected="false" aria-controls="specials">Chef Specials</button>
+  </div>
+
+  <!-- MAINS -->
+  <div id="mains" class="menu-section active-section menu-grid">
+    <div class="dish-card"><span class="badge">Jollof</span><img src="https://www.allrecipes.com/thmb/8eDfUE2Kx9fV4QKEwYDvqntBMpw=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/7499757JollofRiceChefJohn4x3-d89b8b83613742eb9ffcfaef9865b9a0.jpg" alt="Jollof Rice Nigeria" loading="lazy"><h3>Jollof Rice</h3><p>KSh 1,200</p><button type="button" class="add-btn" onclick="addToCart('Jollof Rice',1200,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Egusi</span><img src="https://cheflolaskitchen.com/wp-content/uploads/2022/07/IMG_7790-500x500.jpg" alt="Pounded Yam and Egusi Soup" loading="lazy"><h3>Pounded Yam & Egusi</h3><p>KSh 1,800</p><button type="button" class="add-btn" onclick="addToCart('Pounded Yam & Egusi',1800,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Suya</span><img src="https://img.taste.com.au/T-dHnV8u/w1200-h800-cfill/taste/2019/04/party-suya-bites-149200-1.jpg" alt="Suya Beef Skewers" loading="lazy"><h3>Suya Beef Skewers</h3><p>KSh 800</p><button type="button" class="add-btn" onclick="addToCart('Suya Beef Skewers',800,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Ofada</span><img src="https://www.mydiasporakitchen.com/wp-content/uploads/2021/09/ofada-rice-11.jpg" alt="Ofada Rice and Ayamase" loading="lazy"><h3>Ofada Rice & Ayamase</h3><p>KSh 1,550</p><button type="button" class="add-btn" onclick="addToCart('Ofada Rice & Ayamase',1550,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Pepper Soup</span><img src="https://www.seriouseats.com/thmb/q-FOBRFDxE9dHg4jZMYi7DqudQQ=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/20220525-catfish-pepper-soup-myma-williams-45-2d70f4d2e5f14b1a94c313f01f5da0a0.jpg" alt="Catfish Pepper Soup" loading="lazy"><h3>Catfish Pepper Soup</h3><p>KSh 1,450</p><button type="button" class="add-btn" onclick="addToCart('Catfish Pepper Soup',1450,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+  </div>
+
+  <!-- SIDES -->
+  <div id="sides" class="menu-section menu-grid" style="display:none;">
+    <div class="dish-card"><span class="badge">Moi Moi</span><img src="https://www.allnigerianrecipes.com/wp-content/uploads/2019/03/moi-moi.jpg" alt="Moi Moi Bean Pudding" loading="lazy"><h3>Moi Moi (Bean Pudding)</h3><p>KSh 500</p><button type="button" class="add-btn" onclick="addToCart('Moi Moi',500,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Dodo</span><img src="https://cheflolaskitchen.com/wp-content/uploads/2021/06/Fried-Plantain-Dodo-IMG-8225.jpg" alt="Fried Plantain Dodo" loading="lazy"><h3>Dodo (Fried Plantain)</h3><p>KSh 350</p><button type="button" class="add-btn" onclick="addToCart('Fried Plantain',350,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Akara</span><img src="https://sisijemimah.com/wp-content/uploads/2023/08/Akara-Bean-Cakes.jpg" alt="Akara Bean Cakes" loading="lazy"><h3>Akara (Bean Cakes)</h3><p>KSh 300</p><button type="button" class="add-btn" onclick="addToCart('Akara',300,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Puff-Puff</span><img src="https://img.taste.com.au/A_Wd9E4L/w1200-h800-cfill/taste/2021/01/nigerian-puff-puff-166440-1.jpg" alt="Nigerian Puff Puff" loading="lazy"><h3>Puff-Puff (5pcs)</h3><p>KSh 400</p><button type="button" class="add-btn" onclick="addToCart('Puff-Puff',400,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Asaro</span><img src="https://cheflolaskitchen.com/wp-content/uploads/2020/01/Asaro-Yam-Porridge-15.jpg" alt="Yam Porridge Asaro" loading="lazy"><h3>Asaro (Yam Porridge)</h3><p>KSh 550</p><button type="button" class="add-btn" onclick="addToCart('Asaro Yam Porridge',550,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+  </div>
+
+  <!-- BEVERAGES -->
+  <div id="beverages" class="menu-section menu-grid" style="display:none;">
+    <div class="dish-card"><span class="badge">Zobo</span><img src="https://www.allnigerianrecipes.com/wp-content/uploads/2019/03/zobo-drink.jpg" alt="Zobo Hibiscus Drink" loading="lazy"><h3>Zobo (Hibiscus)</h3><p>KSh 200</p><button type="button" class="add-btn" onclick="addToCart('Zobo Drink',200,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Palm Wine</span><img src="https://guardian.ng/wp-content/uploads/2020/07/Palm-wine.jpg" alt="Fresh Palm Wine" loading="lazy"><h3>Palm Wine (Fresh)</h3><p>KSh 250</p><button type="button" class="add-btn" onclick="addToCart('Palm Wine',250,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Kunu</span><img src="https://www.allnigerianrecipes.com/wp-content/uploads/2019/03/kunu-aya-tigernut-drink.jpg" alt="Kunu Aya" loading="lazy"><h3>Kunu (Tigernut)</h3><p>KSh 220</p><button type="button" class="add-btn" onclick="addToCart('Kunu Aya',220,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Chapman</span><img src="https://img.taste.com.au/FO2PRl_8/w1200-h800-cfill/taste/2021/07/chapman-cocktail-173035-1.jpg" alt="Chapman Mocktail" loading="lazy"><h3>Chapman Mocktail</h3><p>KSh 320</p><button type="button" class="add-btn" onclick="addToCart('Chapman Mocktail',320,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+  </div>
+
+  <!-- DESSERTS -->
+  <div id="desserts" class="menu-section menu-grid" style="display:none;">
+    <div class="dish-card"><span class="badge">Chin Chin</span><img src="https://www.allnigerianrecipes.com/wp-content/uploads/2019/03/chin-chin.jpg" alt="Chin Chin crunchy" loading="lazy"><h3>Chin Chin (Crunchy)</h3><p>KSh 300</p><button type="button" class="add-btn" onclick="addToCart('Chin Chin',300,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Coconut Candy</span><img src="https://img.taste.com.au/X_AeI_Hf/w1200-h800-cfill/taste/2016/11/coconut-candy-87774-1.jpeg" alt="Nigerian Coconut Candy" loading="lazy"><h3>Coconut Candy</h3><p>KSh 280</p><button type="button" class="add-btn" onclick="addToCart('Coconut Candy',280,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Fruit Cake</span><img src="https://img.taste.com.au/tp_zQZP4/w1200-h800-cfill/taste/2016/11/nigerian-fruit-cake-92629-1.jpeg" alt="Yoruba Fruit Cake" loading="lazy"><h3>Yoruba Fruit Cake</h3><p>KSh 450</p><button type="button" class="add-btn" onclick="addToCart('Yoruba Fruit Cake',450,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+  </div>
+
+  <!-- SPECIALS -->
+  <div id="specials" class="menu-section menu-grid" style="display:none;">
+    <div class="dish-card"><span class="badge">Abula</span><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Amala_and_Abula.jpg" onerror="this.onerror=null;this.src='https://commons.wikimedia.org/wiki/Special:FilePath/Amala_With_Ponmo_And_Abula.jpg';" alt="Abula Amala Gbegiri Ewedu" loading="lazy"><h3>Abula (Gbegiri+Ewedu)</h3><p>KSh 1,600</p><button type="button" class="add-btn" onclick="addToCart('Abula Amala',1600,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Banga</span><img src="https://cheflolaskitchen.com/wp-content/uploads/2022/08/IMG_9835-500x500.jpg" alt="Banga Soup and Starch" loading="lazy"><h3>Banga Soup & Starch</h3><p>KSh 1,750</p><button type="button" class="add-btn" onclick="addToCart('Banga Soup',1750,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Efo Riro</span><img src="https://cheflolaskitchen.com/wp-content/uploads/2018/04/Efo-Riro-19.jpg" alt="Efo Riro spinach" loading="lazy"><h3>Efo Riro + Rice</h3><p>KSh 1,400</p><button type="button" class="add-btn" onclick="addToCart('Efo Riro',1400,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+    <div class="dish-card"><span class="badge">Ekuru</span><img src="https://i.ytimg.com/vi/1spybbI8ZIU/maxresdefault.jpg" alt="Ekuru white moi moi" loading="lazy"><h3>Ekuru (White Moi Moi)</h3><p>KSh 520</p><button type="button" class="add-btn" onclick="addToCart('Ekuru',520,this)"><i class="fas fa-cart-plus"></i> Add</button></div>
+  </div>
+
+    <!-- CART MODAL -->
+  <div id="cartModal" aria-hidden="true">
+    <div class="cart-content" role="dialog" aria-modal="true" aria-labelledby="cartHeading">
+      <button id="closeCart" type="button" onclick="toggleCart()" aria-label="Close cart">x</button>
+      <h3 id="cartHeading" style="font-size:2.2rem; margin:0 0 5px; font-family:'Playfair Display'">Your Bowl</h3>
+      <ul id="cartItems"></ul>
+      <p style="font-size:2rem; font-weight:800;">Total: KSh <span id="total">0</span></p>
+      <form id="deliveryForm">
+        <input type="text" id="name" placeholder="Full name" required>
+        <input type="tel" id="phone" placeholder="Phone (e.g. +254...)" required>
+        <textarea id="address" placeholder="Delivery address" rows="2" required></textarea>
+      </form>
+      <div class="payment-gateways">
+        <button id="paystackBtn" type="button" class="pay-btn" onclick="payWithPaystack()"><i class="fas fa-credit-card"></i> Paystack</button>
+        <button id="paypalBtn" type="button" class="pay-btn" onclick="payWithPayPal()"><i class="fab fa-paypal"></i> PayPal</button>
+        <button id="cryptoBtn" type="button" class="pay-btn" onclick="payWithCrypto()"><i class="fab fa-bitcoin"></i> Crypto</button>
+      </div>
+      <button id="checkout" type="button" onclick="payWithPaystack()">Fast Pay with Paystack</button>
+      <p style="font-size:0.8rem; margin-top:12px; opacity:0.7;">Secure checkout | Naija authentic</p>
+    </div>
+  </div>
+
+  <!-- WHATSAPP FAB -->
+  <button id="whatsappBtn" type="button" aria-label="Chat on WhatsApp" onclick="window.open('https://wa.me/254738831495?text=Hello%20Kitchenette%20Bistro%2C%20I%20want%20to%20order%20Naija%20delights!','_blank','noopener')">
+    <i class="fab fa-whatsapp"></i>
+  </button>
+
+    <!-- FOOTER -->
+  <footer>
+    <p style="font-size:1.6rem; font-weight:700; margin-bottom:15px;">Kitchenette Bistro</p>
+    <div class="social-icons">
+      <a href="https://wa.me/254738831495" target="_blank" rel="noopener noreferrer"><img src="https://img.icons8.com/color/48/whatsapp--v1.png" alt="WhatsApp"></a>
+      <a href="https://facebook.com/kitchenettebistroandcafe" target="_blank" rel="noopener noreferrer"><img src="https://img.icons8.com/color/48/facebook-new.png" alt="Facebook"></a>
+      <a href="https://instagram.com/kitchenettemixed" target="_blank" rel="noopener noreferrer"><img src="https://img.icons8.com/color/48/instagram-new--v1.png" alt="Instagram"></a>
+      <a href="#"><img src="https://img.icons8.com/color/48/twitterx--v1.png" alt="X"></a>
+    </div>
+    <p style="margin-top:25px;">&copy; 2026 Kitchenette Bistro | Naija flavors in Kenya | Kanjata Rd, Lavington Nairobi | 24/7</p>
+  </footer>
+
+    <script>
+    // GLOBAL CART
+    let cart = [];
+    let total = 0;
+
+    function addToCart(item, price, btn) {
+      cart.push({ item, price });
+      updateCart();
+      btn.classList.add('added');
+      setTimeout(() => btn.classList.remove('added'), 500);
+    }
+
+    function updateCart() {
+      const cartItems = document.getElementById('cartItems');
+      const totalElem = document.getElementById('total');
+      const cartCount = document.getElementById('cartCount');
+
+      cartItems.innerHTML = '';
+      total = 0;
+
+      cart.forEach((entry, index) => {
+        total += entry.price;
+
+        const li = document.createElement('li');
+        const label = document.createElement('span');
+        label.innerHTML = `<strong>${entry.item}</strong> KSh ${entry.price}`;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.innerHTML = '<i class="fas fa-trash"></i> Remove';
+        removeBtn.addEventListener('click', () => removeItem(index));
+
+        li.append(label, removeBtn);
+        cartItems.appendChild(li);
+      });
+
+      totalElem.textContent = String(total);
+      cartCount.textContent = String(cart.length);
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      updateCart();
+    }
+
+    // TABS
+    function openTab(tabName) {
+      document.querySelectorAll('.tab').forEach((tab) => {
+        const isActive = tab.dataset.tab === tabName;
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', String(isActive));
+      });
+
+      document.querySelectorAll('.menu-section').forEach((section) => {
+        const isActive = section.id === tabName;
+        section.classList.toggle('active-section', isActive);
+        section.style.display = isActive ? 'grid' : 'none';
+        section.setAttribute('aria-hidden', String(!isActive));
+      });
+    }
+
+    // TOGGLE CART
+    function toggleCart() {
+      const modal = document.getElementById('cartModal');
+      const willOpen = !modal.classList.contains('show');
+      modal.classList.toggle('show');
+      modal.setAttribute('aria-hidden', String(!willOpen));
+    }
+
+    // DARK MODE
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      const btn = document.getElementById('themeToggle');
+      btn.innerHTML = isDark ? '<i class="fas fa-sun"></i> Light' : '<i class="fas fa-moon"></i> Dark';
+      localStorage.setItem('kb-theme', isDark ? 'dark' : 'light');
+    }
+
+    // DELIVERY VALIDATION
+    function validateDelivery() {
+      if (cart.length === 0) {
+        alert('Cart is empty.');
+        return false;
+      }
+
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const address = document.getElementById('address').value.trim();
+
+      if (!name || !phone || !address) {
+        alert('Fill in all delivery details: name, phone, and address.');
+        return false;
+      }
+
+      return { name, phone, address };
+    }
+
+    // PAYMENTS
+    function payWithPaystack() {
+      const details = validateDelivery();
+      if (!details) return;
+
+      if (typeof window.PaystackPop === 'undefined') {
+        alert('Paystack SDK is unavailable. Check your internet connection and try again.');
+        return;
+      }
+
+      const paystackTotal = total * 100;
+      const handler = window.PaystackPop.setup({
+        key: 'pk_test_3e8cbfd0f4c3e6c9e0c8a7b2c9d1e5f6a7b8c9d0',
+        email: 'bistro@kitchenette.africa',
+        amount: paystackTotal,
+        currency: 'KES',
+        ref: `KB${Math.floor(Math.random() * 1e9 + 1)}`,
+        metadata: {
+          custom_fields: [
+            { display_name: 'Customer Name', variable_name: 'customer_name', value: details.name },
+            { display_name: 'Phone', variable_name: 'phone', value: details.phone },
+            { display_name: 'Address', variable_name: 'address', value: details.address }
+          ]
+        },
+        callback(response) {
+          alert(`Paystack success. Reference: ${response.reference}`);
+          cart = [];
+          updateCart();
+          document.getElementById('deliveryForm').reset();
+          toggleCart();
+        },
+        onClose() {
+          alert('Payment window closed.');
+        }
+      });
+
+      handler.openIframe();
+    }
+
+    function payWithPayPal() {
+      const details = validateDelivery();
+      if (!details) return;
+      alert('PayPal demo: payment simulated. Your order is confirmed.');
+      simulatePaymentSuccess('PayPal');
+    }
+
+    function payWithCrypto() {
+      const details = validateDelivery();
+      if (!details) return;
+
+      const btcAddress = 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh';
+      const amountBTC = (total / 3500000).toFixed(6);
+
+      if (confirm(`Crypto payment\nSend ~${amountBTC} BTC to:\n${btcAddress}\n\nAfter sending, press OK to simulate confirmation.`)) {
+        simulatePaymentSuccess('Bitcoin');
+      }
+    }
+
+    function simulatePaymentSuccess(method) {
+      alert(`${method} payment successful. Your order is confirmed.`);
+      cart = [];
+      updateCart();
+      document.getElementById('deliveryForm').reset();
+      toggleCart();
+    }
+
+    function initMediaFallbacks() {
+      const fallbackDishImage = 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=80';
+      document.querySelectorAll('.dish-card img').forEach((img) => {
+        img.addEventListener('error', () => {
+          if (img.dataset.fallbackApplied === 'true') return;
+          img.dataset.fallbackApplied = 'true';
+          img.src = fallbackDishImage;
+        });
+      });
+
+      const dishWikiPages = {
+        'Jollof Rice': 'Jollof_rice',
+        'Pounded Yam & Egusi': 'Egusi_soup',
+        'Suya Beef Skewers': 'Suya',
+        'Ofada Rice & Ayamase': 'Ofada_rice',
+        'Catfish Pepper Soup': 'Pepper_soup',
+        'Moi Moi (Bean Pudding)': 'Moin_moin',
+        'Dodo (Fried Plantain)': 'Fried_plantain',
+        'Akara (Bean Cakes)': 'Akara',
+        'Puff-Puff (5pcs)': 'Puff-puff',
+        'Asaro (Yam Porridge)': 'Yam_porridge',
+        'Zobo (Hibiscus)': 'Zobo_drink',
+        'Palm Wine (Fresh)': 'Palm_wine',
+        'Kunu (Tigernut)': 'Kunun_aya',
+        'Chapman Mocktail': 'Chapman_(drink)',
+        'Chin Chin (Crunchy)': 'Chin_chin',
+        'Coconut Candy': 'Coconut_candy',
+        'Yoruba Fruit Cake': 'Fruitcake',
+        'Abula (Gbegiri+Ewedu)': 'Abula_(food)',
+        'Banga Soup & Starch': 'Banga_soup',
+        'Efo Riro + Rice': 'Efo_riro',
+        'Ekuru (White Moi Moi)': 'Ekuru'
+      };
+
+      const cardMap = {};
+      document.querySelectorAll('.dish-card').forEach((card) => {
+        const title = card.querySelector('h3')?.textContent.trim();
+        const img = card.querySelector('img');
+        if (title && img) cardMap[title] = img;
+      });
+
+      Object.entries(dishWikiPages).forEach(([dishName, wikiPage]) => {
+        const img = cardMap[dishName];
+        if (!img) return;
+
+        fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiPage)}`)
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            const wikiImage = data?.originalimage?.source || data?.thumbnail?.source;
+            if (wikiImage) img.src = wikiImage;
+          })
+          .catch(() => {});
+      });
+
+      const video = document.getElementById('heroVideo');
+      if (!video) return;
+
+      video.addEventListener('error', () => {
+        if (video.dataset.fallbackApplied === 'true') return;
+        video.dataset.fallbackApplied = 'true';
+        video.src = 'https://cdn.coverr.co/videos/coverr-chef-preparing-a-dish-1579/1080p.mp4';
+        video.load();
+        video.play().catch(() => {});
+      });
+
+      video.play().catch(() => {});
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('kb-theme');
+      if (savedTheme === 'dark') document.body.classList.add('dark');
+
+      const themeToggle = document.getElementById('themeToggle');
+      themeToggle.innerHTML = document.body.classList.contains('dark')
+        ? '<i class="fas fa-sun"></i> Light'
+        : '<i class="fas fa-moon"></i> Dark';
+
+      document.querySelectorAll('.tab').forEach((tab) => {
+        tab.addEventListener('click', () => openTab(tab.dataset.tab));
+      });
+
+      // Ensure no accidental submit behavior from button elements.
+      document.querySelectorAll('button:not([type])').forEach((btn) => {
+        btn.type = 'button';
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && document.getElementById('cartModal').classList.contains('show')) {
+          toggleCart();
+        }
+      });
+
+      updateCart();
+      openTab('mains');
+      initMediaFallbacks();
+    });
+
+    // Expose globals for inline handlers.
+    window.addToCart = addToCart;
+    window.removeItem = removeItem;
+    window.openTab = openTab;
+    window.toggleCart = toggleCart;
+    window.toggleTheme = toggleTheme;
+    window.payWithPaystack = payWithPaystack;
+    window.payWithPayPal = payWithPayPal;
+    window.payWithCrypto = payWithCrypto;
+  </script>
+</body>
+</html>
